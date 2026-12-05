@@ -167,13 +167,6 @@
         <div class="rowbar"><button class="mini" onclick="backChats()">‹ กลับ</button><div class="grow"><h2 id="chatName" style="font-size:17px;margin:0"></h2><span id="chatPhone"></span></div><button class="mini" id="pauseBtn" onclick="togglePauseUser()">⏸️ พักบอท</button></div>
         <div class="card chat">
           <div class="thread" id="custThread"></div>
-          <div id="quickRow" style="display:flex;gap:6px;flex-wrap:wrap;padding:9px 11px 0">
-            <button class="mini" onclick="qr('bank')">🏦 บัญชี</button>
-            <button class="mini" onclick="qr('map')">📍 พิกัด</button>
-            <button class="mini" onclick="qr('thanks')">🙏 ขอบคุณ</button>
-            <button class="mini" onclick="qr('offhours')">⏰ นอกเวลา</button>
-          </div>
-          <div class="comp"><input id="custBox" placeholder="พิมพ์ตอบลูกค้า... (กดส่งแล้วยืนยันก่อนถึงลูกค้า)" onkeydown="if(event.key==='Enter')sendReply()"><button class="send" id="custSend" onclick="sendReply()">➤</button></div>
         </div>
       </div>
     </div>
@@ -334,7 +327,7 @@
         cs.innerHTML=csav+'<div class="cs-name">'+esc(r.name||'ลูกค้า')+'</div><div class="cs-topic">'+esc(r.topic||'')+'</div>'+stchip+csrows+stbtns+'<button class="cs-btn" onclick="copySummary()">📋 ก๊อปสรุป (ชื่อ/เบอร์/ห้อง/วัน)</button>'+(phone?'<a class="cs-btn" style="background:var(--surface-2);color:var(--accent-strong)" href="tel:'+phone+'" onclick="copyPhone(\''+phone+'\')">📞 โทร '+phone+'</a>':'');
         window._curCS={name:r.name||'ลูกค้า',phone:phone,topic:r.topic||'',s:s};
       }
-      (r.messages||[]).forEach(function(m){ var d=document.createElement('div'); d.className='row '+(m.from==='bot'?'b':'c'); d.innerHTML=(m.from==='bot'?'<div class="who">🌿 น้องลีฟ</div>':'')+esc(m.text); th.appendChild(d); }); th.scrollTop=th.scrollHeight; }).catch(function(){}); }
+      var note=document.createElement('div'); note.style.cssText='align-self:center;text-align:center;color:var(--ink-3);font-size:12.5px;padding:24px 14px;line-height:1.7;max-width:320px'; note.innerHTML='💬 คุยกับลูกค้าที่ <b style="color:var(--accent-strong)">LINE OA</b> นะคะ<br>แอปนี้แค่ปิด/เปิดบอท + ติดป้ายสถานะ 🌿'; th.appendChild(note); }).catch(function(){}); }
   var curChatPaused=false;
   function setPauseBtn(paused){ curChatPaused=paused; var b=document.getElementById('pauseBtn'); if(!b)return; b.textContent=paused?'▶️ เปิดบอท':'⏸️ พักบอท'; b.style.color=paused?'var(--warn-ink)':''; }
   function togglePauseUser(){ if(!curChatId)return; var next=!curChatPaused; api('pauseuser',{method:'POST',body:JSON.stringify({userId:curChatId,on:next})}).then(function(r){ setPauseBtn(!!r.paused); toast(r.paused?'⏸️ พักบอทแชทนี้ — พี่ตอบเอง':'▶️ เปิดบอทแชทนี้แล้ว'); }).catch(function(){ toast('เปลี่ยนไม่สำเร็จ'); }); }
