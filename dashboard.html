@@ -209,21 +209,28 @@
 
     <!-- STATUS -->
     <div class="view" id="v-status">
-      <h2>📊 สถานะน้องลีฟ</h2><div class="sub">ข้อมูลสด จากบอทจริง</div>
+      <h2>📊 สถานะน้องลีฟ</h2><div class="sub">สวิตช์หลัก 2 ตัว · เลื่อนขวา=เปิด · เลื่อนซ้าย=ปิด</div>
+
+      <div style="font-size:12px;color:var(--ink-3);font-weight:700;margin:14px 0 6px;letter-spacing:.3px">🎛️ สวิตช์ที่ 1 — เปิด/ปิดบอททั้งหมด</div>
       <div class="card pause-card">
-        <div class="info"><div class="t" id="pauseTitle">น้องลีฟเปิดอยู่</div><div class="d" id="pauseDesc">กำลังตอบลูกค้าอัตโนมัติ</div></div>
+        <div class="info"><div class="t" id="pauseTitle">🌿 บอทเปิดอยู่</div><div class="d" id="pauseDesc">ลูกค้าทักมา → น้องลีฟตอบให้อัตโนมัติ</div></div>
         <button class="toggle" id="pauseTgl" onclick="togglePause()"><span class="k"></span></button>
       </div>
+
+      <div style="font-size:12px;color:var(--ink-3);font-weight:700;margin:14px 0 6px;letter-spacing:.3px">🎛️ สวิตช์ที่ 2 — ตอนนี้คุณอยู่ หรือ ไม่อยู่</div>
       <div class="card pause-card">
-        <div class="info"><div class="t" id="awayTitle">🟢 โหมด "อยู่" — คุณตอบเอง</div><div class="d" id="awayDesc">จ-ศ 10:00–21:00 · น้องลีฟตอบแค่คำถามพื้นฐาน ที่เหลือรอคุณ</div></div>
+        <div class="info"><div class="t" id="awayTitle">🟢 คุณอยู่ตอบเอง</div><div class="d" id="awayDesc">บอทช่วยตอบเรื่องง่าย · เรื่องสำคัญรอคุณ</div></div>
         <button class="toggle" id="awayTgl" onclick="toggleAway()"><span class="k"></span></button>
       </div>
+
+      <div style="font-size:12px;color:var(--ink-3);font-weight:700;margin:18px 0 6px;letter-spacing:.3px">📈 ภาพรวม</div>
       <div class="stat-grid">
-        <div class="card stat"><div class="l">💬 ถามล่าสุด</div><div class="n" id="stAsk">–</div></div>
-        <div class="card stat"><div class="l">📚 ความรู้ที่สอน</div><div class="n g" id="stFaq">–</div></div>
-        <div class="card stat"><div class="l">🟢 บอท</div><div class="n g" id="stUp" style="font-size:20px">–</div></div>
+        <div class="card stat"><div class="l">💬 ลูกค้าถามล่าสุด</div><div class="n" id="stAsk">–</div></div>
+        <div class="card stat"><div class="l">📚 สอนบอทไว้</div><div class="n g" id="stFaq">–</div></div>
+        <div class="card stat"><div class="l">🔌 สถานะบอท</div><div class="n g" id="stUp" style="font-size:20px">–</div></div>
       </div>
-      <h2 style="font-size:15px">คำถามล่าสุดที่เข้ามา</h2>
+
+      <div style="font-size:12px;color:var(--ink-3);font-weight:700;margin:18px 0 6px;letter-spacing:.3px">📜 ลูกค้าถามอะไรมาบ้าง (ล่าสุด)</div>
       <div class="card" style="padding:10px 16px"><div class="log" id="recent"><div class="empty">กำลังโหลด…</div></div></div>
     </div>
   </div>
@@ -381,12 +388,12 @@
       el.innerHTML=''; list.forEach(function(a){ var d=document.createElement('div'); d.className='log-item'; var ok=(a.result||'').indexOf('✅')>=0;
         d.innerHTML='<span class="tm">'+esc(a.at||'')+'</span><span>'+esc(a.msg||'')+'</span><span class="rs '+(ok?'ok':'bad')+'">'+esc(a.result||'')+'</span>'; el.appendChild(d); }); })
     .catch(function(){ document.getElementById('recent').innerHTML='<div class="empty">โหลดไม่สำเร็จ</div>'; }); }
-  function renderPause(){ var t=document.getElementById('pauseTgl'); t.classList.toggle('off',paused); document.getElementById('pauseTitle').textContent=paused?'น้องลีฟพักอยู่':'น้องลีฟเปิดอยู่'; document.getElementById('pauseDesc').textContent=paused?'หยุดตอบลูกค้าชั่วคราว — ทีมตอบเอง':'กำลังตอบลูกค้าอัตโนมัติ'; document.getElementById('stTop').textContent=paused?'พักอยู่':'ออนไลน์'; }
+  function renderPause(){ var t=document.getElementById('pauseTgl'); t.classList.toggle('off',paused); document.getElementById('pauseTitle').textContent=paused?'⏸️ บอทปิดอยู่':'🌿 บอทเปิดอยู่'; document.getElementById('pauseDesc').textContent=paused?'บอทไม่ตอบใคร — ต้องตอบเองหมด':'ลูกค้าทักมา → น้องลีฟตอบให้อัตโนมัติ'; document.getElementById('stTop').textContent=paused?'ปิดอยู่':'ออนไลน์'; }
   function togglePause(){ var next=!paused; api('pause',{method:'POST',body:JSON.stringify({on:next})}).then(function(r){ paused=!!r.paused; renderPause(); toast(paused?'⏸️ พักน้องลีฟแล้ว':'▶️ เปิดน้องลีฟแล้ว'); }).catch(function(){ toast('เปลี่ยนไม่สำเร็จ'); }); }
   function renderAway(r){ var manual=!!r.awayManual, away=!!r.away; var t=document.getElementById('awayTgl'); if(t) t.classList.toggle('off',!manual);
     var ti=document.getElementById('awayTitle'), d=document.getElementById('awayDesc');
-    if(away){ ti.textContent='🔵 โหมด "ไม่อยู่" — น้องลีฟดูแลเอง'; d.textContent=manual?'คุณกดไว้เอง · น้องลีฟตอบลูกค้าทุกเรื่อง (หมดอายุเอง 12 ชม.)':'นอกเวลาทำการ/วันหยุด · น้องลีฟตอบลูกค้าทุกเรื่อง'; }
-    else { ti.textContent='🟢 โหมด "อยู่" — คุณตอบเอง'; d.textContent='จ-ศ 10:00–21:00 · น้องลีฟตอบแค่คำถามพื้นฐาน ที่เหลือรอคุณ'; } }
+    if(away){ ti.textContent='🔵 คุณไม่อยู่ · บอทดูแลแทน'; d.textContent=manual?'คุณกดไว้เอง · บอทตอบทุกเรื่อง (หมดเอง 12 ชม.)':'นอกเวลาทำการ · บอทตอบทุกเรื่องแทน'; }
+    else { ti.textContent='🟢 คุณอยู่ตอบเอง'; d.textContent='บอทช่วยตอบเรื่องง่าย · เรื่องสำคัญรอคุณ'; } }
   function toggleAway(){ var t=document.getElementById('awayTgl'); var cur=t&&!t.classList.contains('off'); var next=!cur; api('away',{method:'POST',body:JSON.stringify({on:next})}).then(function(r){ renderAway(r); toast(r.away?'🔵 โหมดไม่อยู่ — น้องลีฟดูแลลูกค้าเอง':'🟢 โหมดอยู่ — คุณตอบเอง'); }).catch(function(){ toast('เปลี่ยนไม่สำเร็จ'); }); }
 
   var tt; function toast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
