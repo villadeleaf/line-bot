@@ -1182,10 +1182,25 @@ app.post("/leaf/api/away", dashAuth, express.json({ limit: "8kb" }), (req, res) 
 // ห้องแชท: รายชื่อบทสนทนาลูกค้า (สดจาก chatMeta) + อ่านบทสนทนารายคน (จาก conversations)
 app.get("/leaf/api/chats", dashAuth, (_req, res) => {
   const list = [];
-  chatMeta.forEach((v, k) => list.push({ userId: k, name: v.name || "", pictureUrl: v.pictureUrl || "", at: v.at || "", lastMsg: v.lastMsg || "", needsHuman: !!v.needsHuman, topic: classifyTopic(conversations.get(k) || []), status: chatStatus.get(k) || "" }));
+  const cutoff = Date.now() - 3 * 24 * 60 * 60 * 1000; // แสดงเฉพาะที่ทักใน 3 วันล่าสุด
+  chatMeta.forEach((v, k) => {
+    const atMs = v.at ? new Date(v.at).getTime() : 0;
+    if (atMs && atMs < cutoff) return;
+    list.push({ userId: k, name: v.name || "", pictureUrl: v.pictureUrl || "", at: v.at || "", lastMsg: v.lastMsg || "", needsHuman: !!v.needsHuman, topic: classifyTopic(conversations.get(k) || []), status: chatStatus.get(k) || "", paused: leafPausedUsers.has(k) });
+  });
   list.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
-  res.json({ chats: list.slice(0, 50) });
+  res.json({ chats: list });
 });
+// ล้างแชทเก่ากว่า 3 วันออกจาก chatMeta ทุก 1 ชม. (จำการปิดบอทรายคนไว้เสมอใน leafPausedUsers)
+setInterval(() => {
+  const cutoff = Date.now() - 3 * 24 * 60 * 60 * 1000;
+  let removed = 0;
+  chatMeta.forEach((v, k) => {
+    const atMs = v.at ? new Date(v.at).getTime() : 0;
+    if (atMs && atMs < cutoff) { chatMeta.delete(k); removed++; }
+  });
+  if (removed) console.log(`[CLEANUP] ลบแชทเก่าเกิน 3 วัน ${removed} คน · เหลือ ${chatMeta.size} คน`);
+}, 60 * 60 * 1000);
 app.get("/leaf/api/chat", dashAuth, (req, res) => {
   const uid = String(req.query.userId || "");
   const h = conversations.get(uid) || [];
