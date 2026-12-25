@@ -522,6 +522,19 @@ const ROOM_SERVICE_MESSAGE =
   "For food/service, please call our on-site Room Service 👇\n\n" +
   "📞 061-245-2475\n\n" +
   "Available throughout your stay 😊";
+
+// ---- Menu keyword: ส่งลิงก์ PDF เมนูอาหาร (ครั้งเดียวต่อวันต่อลูกค้า) ----
+const menuSent = new Map(); // userId -> "YYYY-MM-DD" (BKK)
+const MENU_MESSAGE =
+  "📖 เมนูอาหาร Villa de Leaf 🌿\n\n" +
+  "กดลิงก์ด้านล่างเพื่อดูเมนูทั้งหมดได้เลยค่ะ 👇\n\n" +
+  "https://line-bot-p2ne.onrender.com/menu.pdf\n\n" +
+  "📞 สั่งอาหารได้ที่ Room Service: 061-245-2475\n\n" +
+  "─────────────\n\n" +
+  "📖 Villa de Leaf Food Menu 🌿\n\n" +
+  "Tap the link below to view our full menu 👇\n\n" +
+  "https://line-bot-p2ne.onrender.com/menu.pdf\n\n" +
+  "📞 To order: 061-245-2475";
 const FOLLOWUP1_MS = Number(process.env.FOLLOWUP1_MS || 3 * 3600 * 1000);  // เงียบ ~3 ชม. → ตามรอบ 1
 const FOLLOWUP2_MS = Number(process.env.FOLLOWUP2_MS || 20 * 3600 * 1000); // จากรอบ 1 อีก ~20 ชม. (วันรุ่งขึ้น) → รอบ 2
 const FOLLOWUP_MSG = {
@@ -1379,6 +1392,25 @@ app.post("/ask", express.json({ limit: "256kb" }), async (req, res) => {
     askRec.result = "✅ Room Service (ส่งเบอร์หน้างาน)";
     askRec.ms = Date.now() - _t0;
     return res.status(200).json({ reply: ROOM_SERVICE_MESSAGE });
+  }
+
+  // ---- 📖 Menu shortcut: ลูกค้าถามเมนู/อาหาร → ส่งลิงก์ PDF ทันที 24/7 ----
+  //   จับคีย์เวิร์ดในข้อความสั้น ๆ: เมนู / menu / food menu
+  //   ส่งแค่ครั้งแรกของวันต่อลูกค้า
+  if (!fromAdmin && !req.body.test && _msgTrim.length <= 60 &&
+      (/เมนู/.test(_msgTrim) || /\bmenu\b/i.test(_msgTrim) || /\bfood\s*menu\b/i.test(_msgTrim) || /^\*?\s*menu\s*$/i.test(_msgTrim))) {
+    console.log("[MENU] /ask trigger userId=" + userId + " text=\"" + _msgTrim.slice(0, 40) + "\"");
+    const today = thaiDateKey();
+    if (menuSent.get(userId) === today) {
+      console.log("[MENU] /ask already sent today, skip");
+      askRec.result = "🤫 Menu (ส่งไปแล้ววันนี้)";
+      askRec.ms = Date.now() - _t0;
+      return res.status(200).json({ reply: "" });
+    }
+    menuSent.set(userId, today);
+    askRec.result = "✅ Menu (ส่งลิงก์ PDF)";
+    askRec.ms = Date.now() - _t0;
+    return res.status(200).json({ reply: MENU_MESSAGE });
   }
 
   // แอดมินพักน้องลีฟทั้งระบบจากหน้า /leaf → คืน reply ว่าง (ระบบเฮียไม่ส่ง = บอทเงียบ ทีมตอบเอง)
