@@ -1158,6 +1158,13 @@ app.get("/leaf/manifest.webmanifest", (_req, res) => {
 });
 app.get("/leaf/icon.svg", (_req, res) => res.type("image/svg+xml").send('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#3F6E4C"/><circle cx="256" cy="256" r="150" fill="#E6EFE4"/><text x="256" y="356" font-size="210" text-anchor="middle" font-family="sans-serif">🌿</text></svg>'));
 app.get("/leaf/icon-512.png", (_req, res) => res.sendFile(path.join(__dirname, "leaf-icon-512.png")));
+
+// ---- เมนูอาหาร PDF (ลิงก์ถาวร ส่งให้ลูกค้าเปิดดูได้) ----
+app.get("/menu.pdf", (_req, res) => {
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", 'inline; filename="villa-de-leaf-menu.pdf"');
+  res.sendFile(path.join(__dirname, "menu.pdf"));
+});
 app.get("/leaf/sw.js", (_req, res) => res.type("application/javascript").send("self.addEventListener('install',function(e){self.skipWaiting();});self.addEventListener('activate',function(e){self.clients.claim();});self.addEventListener('fetch',function(e){});"));
 app.get("/leaf/api/ping", dashAuth, (_req, res) => res.json({ ok: true }));
 // ตัวปลุกจาก cron ภายนอก (ฟรี) → ตามลีดที่เงียบ + ปลุก Render ให้ตื่นในตัว
