@@ -512,16 +512,17 @@ function thaiDateKey() {
 }
 const ROOM_SERVICE_MESSAGE =
   "สวัสดีค่ะคุณลูกค้า 🙏🌿\n\n" +
-  "ขออภัยค่ะ แอดมินไม่ได้อยู่ประจำหน้างาน\n" +
-  "สามารถติดต่อ Room Service ได้ที่เบอร์นี้เลยนะคะ 👇\n\n" +
+  "ขออภัยด้วยนะคะ แอดมินออนไลน์ไม่ได้อยู่หน้างาน\n" +
+  "เพื่อให้คุณลูกค้าได้รับบริการที่รวดเร็วที่สุด\n" +
+  "สามารถโทรหาทีม Room Service ที่หน้างานได้เลยค่ะ 👇\n\n" +
   "📞 061-245-2475\n\n" +
-  "ทีมงานหน้างานพร้อมดูแลตลอดเวลาเข้าพักค่ะ 😊\n\n" +
+  "ยินดีดูแลคุณลูกค้าตลอดการเข้าพักค่ะ 😊\n\n" +
   "─────────────\n\n" +
   "Hello guest 🙏🌿\n\n" +
-  "We apologize — our admin is not stationed on-site.\n" +
-  "Please contact our Room Service directly at 👇\n\n" +
+  "We apologize — our admin is online and not stationed on-site.\n" +
+  "For the fastest service, please call our on-site Room Service team 👇\n\n" +
   "📞 061-245-2475\n\n" +
-  "Available throughout your stay 😊";
+  "Happy to take care of you throughout your stay 😊";
 
 // ---- Menu keyword: ส่งลิงก์ PDF เมนูอาหาร (ครั้งเดียวต่อวันต่อลูกค้า) ----
 const menuSent = new Map(); // userId -> "YYYY-MM-DD" (BKK)
