@@ -1362,6 +1362,25 @@ app.post("/ask", express.json({ limit: "256kb" }), async (req, res) => {
   recentAsk.push(askRec);
   if (recentAsk.length > 20) recentAsk.shift();
 
+  // ---- 🛎️ Room Service shortcut: ตอบทันที 24/7 ก่อนทุก check ----
+  //   ไม่สนโหมดอยู่/ไม่อยู่ · ไม่สน botPaused · ไม่สน pausedUsers
+  //   ส่งแค่ครั้งแรกของวันต่อลูกค้า · ครั้งต่อไป = เงียบ (reply ว่าง)
+  const _msgTrim = String(message).trim();
+  if (!fromAdmin && !req.body.test && (/^\*?\s*room\s*service\s*$/i.test(_msgTrim) || /^\*?\s*รูม\s*เซอร์วิส\s*$/i.test(_msgTrim))) {
+    console.log("[ROOM_SERVICE] /ask trigger userId=" + userId + " text=\"" + _msgTrim.slice(0, 40) + "\"");
+    const today = thaiDateKey();
+    if (roomServiceSent.get(userId) === today) {
+      console.log("[ROOM_SERVICE] /ask already sent today, skip");
+      askRec.result = "🤫 Room Service (ส่งไปแล้ววันนี้)";
+      askRec.ms = Date.now() - _t0;
+      return res.status(200).json({ reply: "" });
+    }
+    roomServiceSent.set(userId, today);
+    askRec.result = "✅ Room Service (ส่งเบอร์หน้างาน)";
+    askRec.ms = Date.now() - _t0;
+    return res.status(200).json({ reply: ROOM_SERVICE_MESSAGE });
+  }
+
   // แอดมินพักน้องลีฟทั้งระบบจากหน้า /leaf → คืน reply ว่าง (ระบบเฮียไม่ส่ง = บอทเงียบ ทีมตอบเอง)
   if (botPaused && !fromAdmin && !req.body.test) {
     askRec.result = "⏸️ พักบอท (แอดมินปิดจาก /leaf)";
