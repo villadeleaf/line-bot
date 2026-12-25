@@ -503,6 +503,23 @@ async function getName(userId) {
 const pausedUsers = new Map(); // customerId -> pausedAt (ms)
 // ---- Auto follow-up: จับลีดที่บอทเสนอราคาแล้วลูกค้าเงียบ → น้องลีฟตามให้เอง (ปลุกด้วย cron ภายนอกฟรี) ----
 const followups = new Map(); // userId -> { quotedAt, stage, name }
+
+// ---- Room Service keyword: ส่งเบอร์ครั้งเดียวต่อวันต่อลูกค้า (กันเด้งซ้ำตอนกดช่อง F เร็ว ๆ) ----
+const roomServiceSent = new Map(); // userId -> "YYYY-MM-DD" (BKK) วันล่าสุดที่ส่งเบอร์ให้แล้ว
+function thaiDateKey() {
+  const bkk = new Date(Date.now() + 7 * 3600 * 1000);
+  return bkk.toISOString().slice(0, 10); // YYYY-MM-DD
+}
+const ROOM_SERVICE_MESSAGE =
+  "🛎️ Room Service\n\n" +
+  "ติดต่อ Room Service ได้ที่เบอร์นี้เลยค่ะ 👇\n\n" +
+  "📞 061-245-2475\n\n" +
+  "(เบอร์นี้เป็นเบอร์เจ้าหน้าที่หน้างาน\nที่จะดูแลคุณลูกค้าตลอดเวลาเข้าพักค่ะ 🌿)\n\n" +
+  "─────────────\n\n" +
+  "🛎️ Room Service\n\n" +
+  "Please contact our Room Service directly at 👇\n\n" +
+  "📞 061-245-2475\n\n" +
+  "(This is the direct line to our on-site staff,\ndedicated to taking care of you throughout your stay 🌿)";
 const FOLLOWUP1_MS = Number(process.env.FOLLOWUP1_MS || 3 * 3600 * 1000);  // เงียบ ~3 ชม. → ตามรอบ 1
 const FOLLOWUP2_MS = Number(process.env.FOLLOWUP2_MS || 20 * 3600 * 1000); // จากรอบ 1 อีก ~20 ชม. (วันรุ่งขึ้น) → รอบ 2
 const FOLLOWUP_MSG = {
@@ -763,6 +780,17 @@ async function handleTextMessage(event) {
   const userText = event.message.text;
   const trimmed = userText.trim();
   const isAdmin = ADMIN_USER_IDS.includes(userId);
+
+  // ---- 🛎️ Room Service (จาก Rich Menu ช่อง F) → ส่งเบอร์พนักงานหน้างาน ----
+  //  ส่งแค่ครั้งแรกของวัน · ครั้งต่อ ๆ ไปในวันเดียวกัน = เงียบ (กันเด้งซ้ำ)
+  if (/^\*room service$/i.test(trimmed)) {
+    const today = thaiDateKey();
+    if (roomServiceSent.get(userId) !== today) {
+      roomServiceSent.set(userId, today);
+      await replyText1(event.replyToken, ROOM_SERVICE_MESSAGE);
+    }
+    return;
+  }
 
   // ---- คำสั่ง #myid : บอทบอก LINE userId ของคุณ (ไว้ตั้งค่าแอดมิน) ----
   if (trimmed === "#myid") {
