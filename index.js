@@ -511,15 +511,17 @@ function thaiDateKey() {
   return bkk.toISOString().slice(0, 10); // YYYY-MM-DD
 }
 const ROOM_SERVICE_MESSAGE =
-  "🛎️ Room Service\n\n" +
-  "ติดต่อ Room Service ได้ที่เบอร์นี้เลยค่ะ 👇\n\n" +
+  "สวัสดีค่ะคุณลูกค้า 🙏🌿\n\n" +
+  "แอดมินดูแลแชทออนไลน์ ไม่ได้ประจำหน้างาน\n" +
+  "สั่งอาหาร/บริการ โทร Room Service ที่หน้างานเลยนะคะ 👇\n\n" +
   "📞 061-245-2475\n\n" +
-  "(เบอร์นี้เป็นเบอร์เจ้าหน้าที่หน้างาน\nที่จะดูแลคุณลูกค้าตลอดเวลาเข้าพักค่ะ 🌿)\n\n" +
+  "ทีมงานหน้างานพร้อมดูแลตลอดเวลาเข้าพักค่ะ 😊\n\n" +
   "─────────────\n\n" +
-  "🛎️ Room Service\n\n" +
-  "Please contact our Room Service directly at 👇\n\n" +
+  "Hello guest 🙏🌿\n\n" +
+  "Our admin manages chat online.\n" +
+  "For food/service, please call our on-site Room Service 👇\n\n" +
   "📞 061-245-2475\n\n" +
-  "(This is the direct line to our on-site staff,\ndedicated to taking care of you throughout your stay 🌿)";
+  "Available throughout your stay 😊";
 const FOLLOWUP1_MS = Number(process.env.FOLLOWUP1_MS || 3 * 3600 * 1000);  // เงียบ ~3 ชม. → ตามรอบ 1
 const FOLLOWUP2_MS = Number(process.env.FOLLOWUP2_MS || 20 * 3600 * 1000); // จากรอบ 1 อีก ~20 ชม. (วันรุ่งขึ้น) → รอบ 2
 const FOLLOWUP_MSG = {
@@ -783,11 +785,27 @@ async function handleTextMessage(event) {
 
   // ---- 🛎️ Room Service (จาก Rich Menu ช่อง F) → ส่งเบอร์พนักงานหน้างาน ----
   //  ส่งแค่ครั้งแรกของวัน · ครั้งต่อ ๆ ไปในวันเดียวกัน = เงียบ (กันเด้งซ้ำ)
-  if (/^\*room service$/i.test(trimmed)) {
+  //  Robust: จับหลายรูป · reply+push fallback · log เสมอ
+  if (/^\*?\s*room\s*service\s*$/i.test(trimmed) || /^\*?\s*รูม\s*เซอร์วิส\s*$/i.test(trimmed)) {
+    console.log("[ROOM_SERVICE] trigger from userId=" + userId + " text=\"" + trimmed + "\"");
     const today = thaiDateKey();
-    if (roomServiceSent.get(userId) !== today) {
-      roomServiceSent.set(userId, today);
+    if (roomServiceSent.get(userId) === today) {
+      console.log("[ROOM_SERVICE] already sent today, skip");
+      return;
+    }
+    roomServiceSent.set(userId, today);
+    // ลอง reply ก่อน (ฟรี) ถ้าพลาดค่อย push (กินโควต้า)
+    try {
       await replyText1(event.replyToken, ROOM_SERVICE_MESSAGE);
+      console.log("[ROOM_SERVICE] reply OK");
+    } catch (e) {
+      console.log("[ROOM_SERVICE] reply FAILED: " + (e && e.message) + " → fallback push");
+      try {
+        await lineClient.pushMessage({ to: userId, messages: [{ type: "text", text: ROOM_SERVICE_MESSAGE }] });
+        console.log("[ROOM_SERVICE] push OK");
+      } catch (e2) {
+        console.log("[ROOM_SERVICE] push FAILED: " + (e2 && e2.message));
+      }
     }
     return;
   }
