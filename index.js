@@ -512,15 +512,14 @@ function thaiDateKey() {
 }
 const ROOM_SERVICE_MESSAGE =
   "สวัสดีค่ะคุณลูกค้า 🙏🌿\n\n" +
-  "ขออภัยด้วยนะคะ แอดมินออนไลน์ไม่ได้อยู่หน้างาน\n" +
-  "เพื่อให้คุณลูกค้าได้รับบริการที่รวดเร็วที่สุด\n" +
-  "สามารถโทรหาทีม Room Service ที่หน้างานได้เลยค่ะ 👇\n\n" +
+  "เพื่อให้คุณลูกค้าได้รับการดูแลที่รวดเร็วที่สุด\n" +
+  "รบกวนติดต่อทีม Room Service ที่หน้างานได้เลยนะคะ 👇\n\n" +
   "📞 061-245-2475\n\n" +
-  "ยินดีดูแลคุณลูกค้าตลอดการเข้าพักค่ะ 😊\n\n" +
+  "ทีมงานยินดีดูแลคุณลูกค้าตลอดการเข้าพักค่ะ 😊\n\n" +
   "─────────────\n\n" +
   "Hello guest 🙏🌿\n\n" +
-  "We apologize — our admin is online and not stationed on-site.\n" +
-  "For the fastest service, please call our on-site Room Service team 👇\n\n" +
+  "For the fastest service during your stay,\n" +
+  "please contact our on-site Room Service team directly 👇\n\n" +
   "📞 061-245-2475\n\n" +
   "Happy to take care of you throughout your stay 😊";
 
